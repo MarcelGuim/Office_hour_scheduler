@@ -63,7 +63,7 @@ Describe the technologies used, including the chosen orchestration approach (Swa
 
 ### Architecture
 
-![Architecture](architectur-full.png)
+![Architecture](architecture-full.png)
 
 Request path: browser → DigitalOcean Load Balancer (TLS terminated here) → Kubernetes `LoadBalancer` Service → one of 2 to 10 backend pods → `postgres` headless Service → the single PostgreSQL pod (StatefulSet), whose data lives on a 1 GiB DigitalOcean Volume (PersistentVolumeClaim, storage class `do-block-storage-retain`).
 
