@@ -12,7 +12,6 @@ docs/*.md
 *-secret.yaml
 *-secrets.yaml
 # Architecture diagram (local only)
-architecture-full.png
 architecture-compose.png
 *.pdf
 
