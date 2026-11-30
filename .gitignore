@@ -3,7 +3,7 @@ node_modules/
 .DS_Store
 CLAUDE.md
 idea.md
-ai-session.md
+ai-session_record.md
 api-reference.md
 project_proposal.md
 Project_members.pdf
@@ -14,3 +14,8 @@ docs/*.md
 # Architecture diagram (local only)
 architecture-full.png
 architecture-compose.png
+*.pdf
+
+# Credentials for the TA (sent by email in a password-protected zip, never committed)
+secrets.txt
+*.zip

@@ -4,3 +4,5 @@ metadata:
   name: app-config
 data:
   PORT: "3000"
+  # Base URL of the links in offer emails; the minikube Deployment requires this key.
+  PUBLIC_BASE_URL: "http://localhost:3000"
