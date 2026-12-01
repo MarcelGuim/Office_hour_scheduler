@@ -18,3 +18,4 @@ architecture-compose.png
 # Credentials for the TA (sent by email in a password-protected zip, never committed)
 secrets.txt
 *.zip
+README_2.md

@@ -18,7 +18,7 @@ ECE1779 Introduction to Cloud Computing, University of Toronto, Fall 2026. Group
 
 ## Motivation
 
-Currently, office hours for professors are specified with fixed timeframes. These are workable but pose two logistical issues: the number of students may exceed the available time, and the office hour time itself may not align with student availabilities. These issues interfere with students who require further assistance in understanding course material and are difficult for professors to accommodate due to scheduling concerns and unpredictable volume. A third problem makes both worse, when a student who has arranged a time cancels late or does not show, nobody else learns that the time is free, so it goes unused while other students are still looking for one.
+Currently, office hours for professors are specified with fixed timeframes. These are workable but pose two logistical issues: the number of students may exceed the available time, and the office hour time itself may not align with student availabilities. These issues interfere with students who require further assistance in understanding course material and are difficult for professors to accommodate due to scheduling concerns and unpredictable volume. A third problem makes both worse: when a student who has arranged a time cancels late or does not show, nobody else learns that the time is free, so it goes unused while other students are still looking for one.
 
 Students are the primary users of the application, as they need to find and secure help at a time that works for them and to be told quickly when a time they wanted opens up. Professors are the second group; their scheduled time is limited, and they want it used by students who need it without managing bookings and cancellations by hand.
 
@@ -45,8 +45,6 @@ The project had two kinds of goals. The first is an application that solves the 
 
 
 ## Technical Stack
-
-Describe the technologies used, including the chosen orchestration approach (Swarm or Kubernetes) and other key tools.
 
 | Layer | Technology |
 |---|---|
@@ -158,8 +156,6 @@ The REST API can be used directly through Swagger UI at https://officehourschedu
 
 ## Development Guide
 
- Include steps to set up the development environment, covering environment configuration, database, storage, and local testing.
-
 ### Repository layout
 
 ```
@@ -267,7 +263,7 @@ DigitalOcean blocks outbound SMTP, so the backend calls the Gmail API over HTTPS
 1. In Google Cloud Console, create a project and enable the **Gmail API**.
 2. Configure the OAuth consent screen and add the sending Gmail account as a test user. While the app is in *Testing*, Google expires refresh tokens after 7 days. Publish it to *In production* for a long-lived token.
 3. Create an OAuth client ID of type *Web application* with the redirect URI `https://developers.google.com/oauthplayground`.
-4. In the OAuth 2.0 Playground, under settings, choose "Use youIt's ber own OAuth credentials". Authorise the scope `https://www.googleapis.com/auth/gmail.send` while signed in as the sending account, then exchange the code for tokens.
+4. In the OAuth 2.0 Playground, under settings, choose "Use your own OAuth credentials". Authorise the scope `https://www.googleapis.com/auth/gmail.send` while signed in as the sending account, then exchange the code for tokens.
 5. Put the client ID, client secret and refresh token in `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` and `GMAIL_REFRESH_TOKEN`.
 
 ---
@@ -437,16 +433,45 @@ If the release adds a migration, run the migration Job with the new tag before t
 
 ## AI Assistance & Verification (Summary)
 
-<!-- TODO: summary; details in ai-session.md -->
+AI was used to provide insight and guidance on some decisions/implementations throughout the project, like the optimal choice of orchestration between Kubernetes and Docker Swarm. AI reported that Kubernetes' horizontal pod autoscaling would aid the team in implementing autoscaling as an advanced feature, and thus the team discussed if the feature's potential benefit was even useful and if it would outweigh the additional learning curve over Docker Swarm. By accessing Kubernetes' documentation, the team verified that HPA influences the deployment scaling based on CPU utilization per pod and opted to use it for the project.
 
 ## Individual Contributions
 
-<!-- TODO: align with git history -->
+**Marcel Guim Marzo**
+
+- Backend:
+  - Office hour functionality (creation, book/unbook)
+  - Authorization with JWT
+  - SQL schema creation
+  - Email notifications via HTTPS and the Gmail API
+- Docker Compose setup for local development
+- Domain registration, DNS configuration and TLS encryption
+- CronJob nightly backups
+- Video demonstrations of project features
+
+**Andrew Tong**
+
+- Backend:
+  - Waitlist functionality (waitlist and offers)
+  - Initial email notification implementation
+- Application frontend
+- DOKS orchestration and deployment
+- Horizontal pod autoscaling
+- DigitalOcean monitoring alert
 
 ## Lessons Learned and Concluding Remarks
 
-<!-- TODO -->
+Throughout the project, the team learned about the versatility and complexity of transitioning a locally run app into cloud architecture. The architecture itself, the specifications for the backend, service and deployment, network distribution, and managing load and resources are all factors that required additional consideration when finishing the project. By separating the backend and database into independently managed Kubernetes resources, we also gained practical experience with Deployments, Services, StatefulSets and PersistentVolumeClaims. In particular, configuring persistent storage for PostgreSQL demonstrated the importance of maintaining data independently of individual container and pod lifecycles.
+
+We also learned how cloud platforms like DigitalOcean simplify some integrations for the end user, like using a registered domain and then automatically creating and renewing a certificate to provide TLS encryption. Using the tools DigitalOcean provides made this process far simpler than doing it all by hand.
 
 ## Video Demo
 
-<!-- TODO: video URL -->
+For the final demonstration we have prepared three different videos.
+
+1. A walkthrough of how to use the application, showing how to book office hours and use the waitlist.
+   https://www.youtube.com/watch?v=9PV6L3hzrvQ
+2. Data persistence through a pod restart: we delete the pod holding the database, Kubernetes automatically brings it back up, and no data is lost.
+   https://www.youtube.com/watch?v=V5ULjVBaoxA
+3. Horizontal Pod Autoscaling: we artificially increase the demand on the application and watch Kubernetes add more pods to handle the traffic.
+   https://www.youtube.com/watch?v=2Xf5fCkYcvU
