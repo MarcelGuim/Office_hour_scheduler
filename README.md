@@ -59,13 +59,27 @@ The project had two kinds of goals. The first is an application that solves the 
 | Autoscaling | Horizontal Pod Autoscaler on CPU and memory (metrics-server) |
 | Backups | Nightly `pg_dump` CronJob to a private DigitalOcean Spaces bucket |
 
+### Why these choices
+
+**Kubernetes over Docker Swarm.** Swarm is simpler and reuses the Compose file format, but it has no built-in autoscaler. Kubernetes gave us the Horizontal Pod Autoscaler, readiness probes, Jobs and CronJobs for migrations and backups, and StatefulSets with persistent volume claims, at the cost of a steeper learning curve.
+
+**Compose for development, Kubernetes for production.** Both run the same image. Compose manages containers on one machine: it orders startup with `depends_on` and health checks, but cannot move a container to another machine or scale replicas. Kubernetes has no startup ordering between workloads, so the deployment steps wait for `postgres-0` before running the migration Job, and a backend pod receives traffic only after its readiness probe (`/health`, which queries the database) succeeds.
+
+**PostgreSQL in a StatefulSet, not a managed database.** A managed database would have hidden the persistent-storage work. The Volume is `ReadWriteOnce` (one node at a time), so there is one PostgreSQL instance: a single point of failure, unavailable while Kubernetes reschedules it.
+
+**No cache or read replica.** Either could serve stale availability and cause duplicate offers. Every query goes to the primary, and correctness comes from database constraints and transactions. Scaling therefore stops at the database: the HPA adds backend pods, not database capacity.
+
+**Raw SQL, no ORM.** The concurrency rules (a conditional `UPDATE`, partial unique indexes, `FOR UPDATE SKIP LOCKED`) can be read directly in the model files.
+
+**TLS at the load balancer.** DigitalOcean issues and renews the certificate. Traffic from the load balancer to the pods is unencrypted HTTP, the usual tradeoff of terminating TLS there.
+
 ### Architecture
 
 ![Architecture](architecture-full.png)
 
 Request path: browser → DigitalOcean Load Balancer (TLS terminated here) → Kubernetes `LoadBalancer` Service → one of 2 to 10 backend pods → `postgres` headless Service → the single PostgreSQL pod (StatefulSet), whose data lives on a 1 GiB DigitalOcean Volume (PersistentVolumeClaim, storage class `do-block-storage-retain`).
 
-Every backend pod also runs two background loops: the **offer worker**, which resolves expired offer rounds, and the **email outbox loop**, which sends queued emails. Offer deadlines are stored in PostgreSQL, so they survive pod restarts. `SELECT ... FOR UPDATE SKIP LOCKED` keeps two replicas from resolving the same round. The full design is in [`docs/design.md`](docs/design.md) and the schema in [`docs/schema.md`](docs/schema.md).
+Every backend pod also runs two background loops: the **offer worker**, which resolves expired offer rounds, and the **email outbox loop**, which sends queued emails. The full design is in [`docs/design.md`](docs/design.md) and the schema in [`docs/schema.md`](docs/schema.md).
 
 ## Features
 
@@ -435,6 +449,8 @@ If the release adds a migration, run the migration Job with the new tag before t
 
 AI was used to provide insight and guidance on some decisions/implementations throughout the project, like the optimal choice of orchestration between Kubernetes and Docker Swarm. AI reported that Kubernetes' horizontal pod autoscaling would aid the team in implementing autoscaling as an advanced feature, and thus the team discussed if the feature's potential benefit was even useful and if it would outweigh the additional learning curve over Docker Swarm. By accessing Kubernetes' documentation, the team verified that HPA influences the deployment scaling based on CPU utilization per pod and opted to use it for the project.
 
+In most AI interactions the response was good and error free, but in some cases, like the TLS implementation, the AI model had some outdated information and gave the wrong steps. Because we validated the outputs with the actual documentation we were able to find the correct way of doing it, and eventhough AI didn't give us the all the correct steps it still saved us some time in doing all the initial research ourselves.
+
 ## Individual Contributions
 
 **Marcel Guim Marzo**
@@ -442,7 +458,6 @@ AI was used to provide insight and guidance on some decisions/implementations th
 - Backend:
   - Office hour functionality (creation, book/unbook)
   - Authorization with JWT
-  - SQL schema creation
   - Email notifications via HTTPS and the Gmail API
 - Docker Compose setup for local development
 - Domain registration, DNS configuration and TLS encryption
