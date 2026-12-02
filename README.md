@@ -482,11 +482,13 @@ We also learned how cloud platforms like DigitalOcean simplify some integrations
 
 ## Video Demo
 
-For the final demonstration we have prepared three different videos.
+For the final demonstration we have prepared one video with a voiceover, showing the deployment and how the application works, and the three videos presented during the class presentation.
 
-1. A walkthrough of how to use the application, showing how to book office hours and use the waitlist.
+1.https://youtu.be/acPL0Sx_oDI
+
+2. A walkthrough of how to use the application, showing how to book office hours and use the waitlist.
    https://www.youtube.com/watch?v=9PV6L3hzrvQ
-2. Data persistence through a pod restart: we delete the pod holding the database, Kubernetes automatically brings it back up, and no data is lost.
+3. Data persistence through a pod restart: we delete the pod holding the database, Kubernetes automatically brings it back up, and no data is lost.
    https://www.youtube.com/watch?v=V5ULjVBaoxA
-3. Horizontal Pod Autoscaling: we artificially increase the demand on the application and watch Kubernetes add more pods to handle the traffic.
+4. Horizontal Pod Autoscaling: we artificially increase the demand on the application and watch Kubernetes add more pods to handle the traffic.
    https://www.youtube.com/watch?v=2Xf5fCkYcvU
